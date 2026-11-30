@@ -11,7 +11,7 @@
 要求 Go 1.26.0 或更高版本：
 
 ```bash
-go get github.com/lily0749labs/rueidistpl@v0.1.1
+go get github.com/lily0749labs/rueidistpl@v0.2.0
 ```
 
 代码中统一使用下面的导入路径：
@@ -440,6 +440,13 @@ Cluster 中，`DeleteEach` 和 `ExistsEach` 会逐 key 路由，可以接收跨 
 - `v0.x` 阶段的补丁版本保持公开 API 兼容；次版本可能调整 API，并在更新日志中说明迁移方式。
 - 升级 rueidistpl 前阅读 [CHANGELOG.md](CHANGELOG.md)，重点关注返回值语义、最低 Redis 版本和 key 组织变化。
 - 升级 Redis 或变更 Cluster 部署前，应在目标版本和拓扑上验证高版本命令、节点公布地址、TLS/认证、跨 Slot 路由和 hash tag。
+
+### 从 v0.1.x 升级到 v0.2.0
+
+- 将 Go 工具链升级到 1.26.0 或更高版本。
+- 统一检查所有锁使用方的 `LockerOption.KeyMajority`：默认值已从 1 调整为 2。需要保留原配置时显式设置为 1，并评估 Redis 故障转移时的互斥风险。
+- `Cache.GetWithTTL` 改为返回毫秒精度的 Redis 服务端 TTL，需要 `EVALSHA`/`EVAL` 权限；检查依赖原客户端缓存 TTL 的调用方。
+- 如果命名空间首次出现的花括号为空 `{}`，按 `Keys()` 返回的新键名迁移 Ranking、DelayQueue 等组合结构的已有数据。
 
 ## 测试
 
